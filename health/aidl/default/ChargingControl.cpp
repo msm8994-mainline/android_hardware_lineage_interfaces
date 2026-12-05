@@ -145,6 +145,14 @@ ndk::ScopedAStatus ChargingControl::getChargingEnabled(bool* _aidl_return) {
 
     content = android::base::Trim(content);
 
+    // Kernel choice attributes (e.g. power_supply charge_behaviour) list
+    // every value and bracket the active one: "[auto] inhibit-charge"
+    if (auto open = content.find('['); open != std::string::npos) {
+        if (auto close = content.find(']', open); close != std::string::npos) {
+            content = content.substr(open + 1, close - open - 1);
+        }
+    }
+
     if (content == mChargingEnabledNode->value_true) {
         *_aidl_return = true;
     } else if (content == mChargingEnabledNode->value_false) {
